@@ -3,10 +3,13 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!--
-      FocusGuard no declara permisos de red, ubicación, contactos, almacenamiento, notificaciones,
-      alarmas exactas ni acceso a datos de uso. Todo el seguimiento se realiza con el servicio de
-      accesibilidad, que habilita el usuario (a mano o con el script instalar.bat).
+      FocusGuard no declara permisos de red, ubicación, contactos, almacenamiento, alarmas exactas
+      ni acceso a datos de uso. Todo el seguimiento se realiza con el servicio de accesibilidad, que
+      habilita el usuario (a mano o con el script instalar.bat).
     -->
+
+    <!-- Solo para la notificación de progreso del modo mañana (se pide al activarla). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!--
       Opcional, solo se puede otorgar desde una PC (adb shell pm grant ...): permite que FocusGuard
@@ -26,6 +29,10 @@
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />
+        </intent>
+        <!-- Ajustes del teléfono: no cuentan para el límite de pantalla del modo mañana. -->
+        <intent>
+            <action android:name="android.settings.SETTINGS" />
         </intent>
         <!-- App de reloj/alarmas: el modo mañana nunca la bloquea. -->
         <intent>

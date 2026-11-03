@@ -3,7 +3,8 @@
 #   1. Instala la app por ADB (así Android 13+ no marca el servicio como "ajuste restringido").
 #   2. Habilita el servicio de accesibilidad de FocusGuard (conserva los otros que tengas).
 #   3. Excluye FocusGuard de la optimización de batería.
-#   4. Otorga WRITE_SECURE_SETTINGS para que FocusGuard pueda reactivar su servicio solo.
+#   4. Otorga WRITE_SECURE_SETTINGS para que FocusGuard pueda reactivar su servicio solo, y el
+#      permiso de notificaciones (Android 13+) para la notificación del modo mañana.
 # Uso: doble clic en instalar.bat (o: powershell -File tools\instalar.ps1 [-Apk ruta.apk] [-Serial id])
 param(
     [string]$Apk,
@@ -107,6 +108,12 @@ $g = Adb shell pm grant $pkg android.permission.WRITE_SECURE_SETTINGS 2>&1 | Out
 if ($g -match 'Exception|Error|denied') {
     Aviso "No se pudo otorgar (opcional). En Xiaomi activá también 'Depuración USB (ajustes de seguridad)'."
 } else { Ok "Otorgado: FocusGuard podrá volver a encender su servicio si Android lo apaga" }
+$sdk = 0; [int]::TryParse((Adb shell getprop ro.build.version.sdk | Out-String).Trim(), [ref]$sdk) | Out-Null
+if ($sdk -ge 33) {
+    $n = Adb shell pm grant $pkg android.permission.POST_NOTIFICATIONS 2>&1 | Out-String
+    if ($n -match 'Exception|Error|denied') { Aviso "No se pudo otorgar el permiso de notificaciones (opcional)." }
+    else { Ok "Notificaciones permitidas (progreso del modo mañana)" }
+}
 
 Paso 5 "Habilitando el servicio de accesibilidad"
 $actual = (Adb shell settings get secure enabled_accessibility_services | Out-String).Trim()

@@ -100,6 +100,9 @@ Configurar: empieza al primer desbloqueo, límite de pantalla 2 min, una app res
 | M4 | Usar otra app 2 min | Se bloquea; solo quedan las privilegiadas | ☐ |
 | M5 | Sonar una alarma / hacer una llamada | Nunca se bloquea | ☐ |
 | M6 | Pasada la duración | Todo vuelve a la normalidad | ☐ |
+| M7 | Con el modo activo, bajar el panel de notificaciones | Notificación "Modo mañana · quedan X min" con barra | ☐ |
+| M8 | Dejar la pantalla encendida en la pantalla de bloqueo 1 min | La barra no baja | ☐ |
+| M9 | Usar Ajustes del teléfono varios minutos | No baja la barra; con el límite agotado, Ajustes sigue abriendo | ☐ |
 
 ## 6. Límite de tiempo
 

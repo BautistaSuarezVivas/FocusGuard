@@ -33,7 +33,9 @@ Internet, cuentas, publicidad ni analítica.
   - las apps restringidas no se pueden abrir;
   - hay un tope de tiempo con la pantalla encendida;
   - las apps privilegiadas siempre funcionan y no cuentan para el tope;
-  - el inicio, el teléfono (llamadas y emergencias), el reloj y FocusGuard nunca se bloquean.
+  - el inicio, el teléfono (llamadas y emergencias), el reloj y FocusGuard nunca se bloquean;
+  - la pantalla de bloqueo y los Ajustes del teléfono no cuentan para el tope;
+  - una notificación opcional muestra una barra con el tiempo de pantalla que queda.
 - **Panel** con el tiempo y las aperturas restantes y el próximo reinicio. Mantener presionada una
   plataforma abre su configuración.
 - **Ajustes por secciones**, tema claro, oscuro o según el sistema, y pantalla de **Diagnóstico**
@@ -60,7 +62,7 @@ Requisito: Android 8.0 o superior.
 Instala la app y deja todo configurado: activa el servicio de accesibilidad, excluye la app del
 ahorro de batería y le da permiso para reactivar su servicio si Android lo apaga.
 
-1. Descargá `FocusGuard-1.3.0.apk` desde [Releases](../../releases) y guardalo en la carpeta `dist/`
+1. Descargá `FocusGuard-1.4.0.apk` desde [Releases](../../releases) y guardalo en la carpeta `dist/`
    del repositorio.
 2. En el celular, activá **Opciones de desarrollador → Depuración por USB** y conectalo a la PC.
 3. Hacé doble clic en [`instalar.bat`](instalar.bat) y aceptá el aviso de depuración en el celular.
@@ -82,8 +84,8 @@ FocusGuard usa un único acceso especial: el **servicio de accesibilidad** de An
   orientación de las listas, y pestañas seleccionadas;
 - ejecuta **Atrás** o **Inicio** para salir.
 
-No usa acceso a datos de uso, notificaciones, alarmas exactas, superposición sobre otras apps ni
-Internet. FocusGuard **no es una herramienta de accesibilidad para personas con discapacidad**, y
+No usa acceso a datos de uso, alarmas exactas, superposición sobre otras apps ni Internet. El
+permiso de notificaciones es opcional y solo se usa para la notificación del modo mañana. FocusGuard **no es una herramienta de accesibilidad para personas con discapacidad**, y
 así lo declara.
 
 ### Privacidad
@@ -122,7 +124,7 @@ Requisitos: JDK 17 o superior y Android SDK con la plataforma 37. Android Studio
 
 ```bash
 ./gradlew assembleRelease      # APK optimizado en app/build/outputs/apk/release/
-./gradlew testDebugUnitTest    # 80 tests unitarios
+./gradlew testDebugUnitTest    # 84 tests unitarios
 ```
 
 El build `release` se firma con la clave de depuración local para poder instalarlo directamente.

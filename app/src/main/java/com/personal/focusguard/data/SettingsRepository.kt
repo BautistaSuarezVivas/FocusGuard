@@ -84,6 +84,7 @@ class SettingsRepository(private val context: Context) {
         val morningLimit = intPreferencesKey("morning_limit_minutes")
         val morningRestricted = stringSetPreferencesKey("morning_restricted")
         val morningPrivileged = stringSetPreferencesKey("morning_privileged")
+        val morningNotification = booleanPreferencesKey("morning_notification")
     }
 
     /** Claves por plataforma. Instagram y YouTube conservan las de la versión 1.1. */
@@ -139,6 +140,7 @@ class SettingsRepository(private val context: Context) {
             screenLimitMinutes = p[Keys.morningLimit] ?: d.screenLimitMinutes,
             restricted = p[Keys.morningRestricted] ?: d.restricted,
             privileged = p[Keys.morningPrivileged] ?: d.privileged,
+            notification = p[Keys.morningNotification] ?: d.notification,
         )
     }
 
@@ -172,6 +174,7 @@ class SettingsRepository(private val context: Context) {
             p[Keys.morningLimit] = m.screenLimitMinutes.coerceIn(0, 24 * 60)
             p[Keys.morningRestricted] = m.restricted
             p[Keys.morningPrivileged] = m.privileged
+            p[Keys.morningNotification] = m.notification
         }
     }
 
