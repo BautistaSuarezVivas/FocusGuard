@@ -1,6 +1,6 @@
 # Resultados en emulador
 
-Entorno: emulador Android 16 (API 36, Google Play, Pixel 7, x86_64 con WHPX), FocusGuard 1.4.0.
+Entorno: emulador Android 16 (API 36, Google Play, Pixel 7, x86_64 con WHPX), FocusGuard 1.3.0.
 Las decisiones se verificaron con los registros `FocusGuard` de logcat y con capturas de pantalla.
 
 ## Verificado ✓
@@ -46,15 +46,6 @@ desbloquear a las 06:48).
 | App esencial (Reloj) con el límite agotado | Permitida. |
 | Chrome otra vez | Bloqueada de inmediato. |
 | Panel | Tarjeta "Modo mañana activo · hasta 08:49 · pantalla agotada". |
-
-Versión 1.4.0 (notificación, pantalla de bloqueo y Ajustes), con límite de 1 y luego 5 min:
-
-| Caso | Resultado |
-|---|---|
-| `instalar.bat` | Otorgó el permiso de notificaciones (Android 13+). |
-| Notificación | Aparece al iniciarse el modo y se actualiza sola: "quedan 13 s" → "pantalla agotada: solo apps privilegiadas". Silenciosa, con barra de progreso. |
-| Ajustes del teléfono 40 s | 0 s contados; con el límite agotado, Ajustes se sigue abriendo (Chrome no). |
-| Pantalla encendida y **bloqueada** 47 s | La barra no se movió (73 %); al desbloquear volvió a contar. |
 
 ## Errores encontrados en el emulador y corregidos
 

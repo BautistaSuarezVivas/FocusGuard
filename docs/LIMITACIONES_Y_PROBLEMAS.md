@@ -39,11 +39,6 @@
   desbloqueo o no se aplica.
 - No cuentan para el límite de pantalla: las apps privilegiadas, el inicio (launcher), el teléfono, el
   reloj y FocusGuard. Esas apps esenciales nunca se bloquean, para no impedir llamadas ni alarmas.
-- Tampoco cuentan la pantalla de bloqueo (aunque el fabricante use una propia o la pantalla siempre
-  encendida) ni los **Ajustes** del teléfono. Ajustes no se bloquea al agotar el límite, salvo que lo
-  marques como restringida.
-- La notificación se actualiza cada ~15 s y necesita el permiso de notificaciones; Android 14+ permite
-  deslizarla para cerrarla, y vuelve a aparecer en la siguiente actualización.
 - Como todo FocusGuard, se puede evitar desactivando el servicio de accesibilidad desde Ajustes de
   Android. Si querés que eso sea más difícil, no marques "Ajustes" como privilegiada… pero dejá siempre
   una salida de emergencia.

@@ -50,7 +50,6 @@ class FocusAccessibilityService : AccessibilityService() {
     private var tracker: ForegroundTracker? = null
     private var morning: MorningTracker? = null
     private lateinit var essentials: EssentialApps
-    private lateinit var notifier: MorningNotifier
     private val labels = HashMap<String, String>()
     private var pendingForeground: String? = null
     private val warned = HashSet<String>()
@@ -108,7 +107,6 @@ class FocusAccessibilityService : AccessibilityService() {
         filter = ForegroundFilter(this)
         blocker = Blocker(this, handler)
         essentials = EssentialApps(this)
-        notifier = MorningNotifier(this)
         guard = ShortFormGuard(this, handler, graph, blocker)
         registerSystemReceiver()
         graph.serviceConnected.value = true
@@ -132,8 +130,6 @@ class FocusAccessibilityService : AccessibilityService() {
                 rule = { graph.settings.value?.morning ?: MorningRule() },
                 clock = graph.clock,
                 essentials = { essentials.get() },
-                neutral = { essentials.neutral() },
-                isLocked = { getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true },
                 labelOf = ::appLabel,
             )
             val initial = pendingForeground ?: currentActivePackage()
@@ -200,13 +196,6 @@ class FocusAccessibilityService : AccessibilityService() {
         handler.postDelayed(limitCheck, REBLOCK_CHECK_MS)
     }
 
-    /** Notificación con el tiempo restante del modo mañana (se quita sola al terminar). */
-    private fun updateMorningNotification() {
-        val m = morning ?: return
-        val enabled = graph.settings.value?.morning?.notification == true
-        notifier.update(if (enabled) m.status() else null, enabled, graph.clock.wallMillis())
-    }
-
     private fun minOfNotNull(a: Long?, b: Long?): Long? = listOfNotNull(a, b).minOrNull()
 
     private fun appLabel(pkg: String): String = labels.getOrPut(pkg) {
@@ -219,7 +208,6 @@ class FocusAccessibilityService : AccessibilityService() {
     private fun runCheck() {
         val t = tracker ?: return
         val md = morning?.check()
-        updateMorningNotification()
         if (md is MorningDecision.Blocked && md.reason.packageName == t.currentPackage) {
             Log.d(TAG, "modo mañana: ${md.reason}")
             val d = t.blockExternally(md.reason)
@@ -312,7 +300,6 @@ class FocusAccessibilityService : AccessibilityService() {
         Log.d(TAG, "servicio desconectado")
         tracker?.flush()
         handler.removeCallbacksAndMessages(null)
-        if (::notifier.isInitialized) notifier.cancel()
         if (::guard.isInitialized) guard.stop()
         if (receiverRegistered) {
             runCatching { unregisterReceiver(systemReceiver) }.onFailure { Log.w("FocusGuard", "unregister", it) }

@@ -34,8 +34,6 @@ data class MorningRule(
     val screenLimitMinutes: Int = 20,
     val restricted: Set<String> = emptySet(),
     val privileged: Set<String> = emptySet(),
-    /** Notificación con el tiempo restante mientras el modo está activo. */
-    val notification: Boolean = true,
 ) {
     val screenLimitMs: Long get() = screenLimitMinutes.coerceAtLeast(0) * 60_000L
 }

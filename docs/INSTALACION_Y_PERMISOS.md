@@ -26,14 +26,14 @@ Para actualizar la app más adelante, volvé a ejecutar `instalar.bat` con el AP
 `adb` viene en las [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools).
 
 ```powershell
-adb install -r dist\FocusGuard-1.4.0.apk
+adb install -r dist\FocusGuard-1.3.0.apk
 ```
 
 Con ADB, Android 13+ normalmente no marca el servicio de accesibilidad como "ajuste restringido".
 
 ## Opción B — Copiar el APK al celular
 
-1. Descargá `FocusGuard-1.4.0.apk` desde la sección **Releases** del repositorio y copialo al celular (cable, Drive, etc.).
+1. Descargá `FocusGuard-1.3.0.apk` desde la sección **Releases** del repositorio y copialo al celular (cable, Drive, etc.).
 2. Abrilo con el administrador de archivos. Android pedirá permitir **Instalar apps desconocidas**
    para esa app (administrador de archivos / navegador): permitilo solo para esta instalación.
 3. Si Play Protect avisa que la app es desconocida, elegí **Instalar de todas formas** (es tu propia
@@ -91,7 +91,7 @@ Más ayuda por fabricante: <https://dontkillmyapp.com>.
 | Acceso | Motivo para no usarlo |
 |---|---|
 | Acceso a datos de uso | El servicio de accesibilidad ya informa qué app está al frente, en tiempo real. |
-| Notificaciones (opcional) | Solo para la notificación de progreso del modo mañana; se pide al activarla y `instalar.bat` la otorga. Los avisos de "te quedan X min" de las apps usan mensajes breves (toast), sin permiso. |
+| Notificaciones | Los avisos de "te quedan X min" usan mensajes breves (toast), que no requieren permiso. |
 | Alarmas exactas | Los períodos se recalculan con cada evento; no hay que "despertar" a nadie para reiniciar contadores. |
 | Superposición sobre otras apps | La pantalla de bloqueo es una actividad propia que el servicio de accesibilidad puede abrir. |
 | Inicio tras el arranque | Android reconecta solo los servicios de accesibilidad habilitados al encender el equipo. |

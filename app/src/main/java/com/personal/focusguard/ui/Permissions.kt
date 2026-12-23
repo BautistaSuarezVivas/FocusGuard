@@ -22,8 +22,7 @@ data class PermissionState(
 
 /**
  * Accesos especiales que usa FocusGuard. Deliberadamente NO se usan: acceso a datos de uso,
- * alarmas exactas, superposición sobre otras apps ni Internet. El permiso de notificaciones es
- * opcional y solo se usa para la notificación de progreso del modo mañana.
+ * notificaciones, alarmas exactas, superposición sobre otras apps ni Internet.
  */
 object Permissions {
 

@@ -285,8 +285,7 @@ private fun PermissionsSection(s: AppSettings, vm: MainViewModel, onOpenGuide: (
             StatusLine("Sin optimización de batería (recomendado)", p?.ignoringBatteryOptimizations)
             StatusLine("Reactivación automática disponible (instalado con instalar.bat)", p?.canSelfEnable)
             Text(
-                "FocusGuard no usa: acceso a datos de uso, alarmas exactas, superposición ni Internet. " +
-                    "Las notificaciones solo se usan, si las activás, para el progreso del modo mañana.",
+                "FocusGuard no usa: acceso a datos de uso, notificaciones, alarmas exactas, superposición ni Internet.",
                 style = MaterialTheme.typography.bodySmall,
             )
         }

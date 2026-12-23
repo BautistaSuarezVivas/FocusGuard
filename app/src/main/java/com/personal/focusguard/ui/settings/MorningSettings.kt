@@ -1,13 +1,5 @@
 package com.personal.focusguard.ui.settings
 
-import android.Manifest
-import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
-import android.provider.Settings
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,14 +31,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.personal.focusguard.data.AppSettings
@@ -87,14 +74,12 @@ fun MorningSection(s: AppSettings, vm: MainViewModel, onPickApps: (MorningAppLis
     Text(
         "Durante las primeras horas del día el teléfono queda limitado: las apps restringidas no se pueden abrir y, " +
             "si activás el límite de pantalla, al agotarlo solo podés usar tus apps privilegiadas. El inicio, el teléfono " +
-            "(llamadas y emergencias), el reloj y FocusGuard siempre funcionan. La pantalla de bloqueo y los Ajustes del " +
-            "teléfono no cuentan para el límite.",
+            "(llamadas y emergencias), el reloj y FocusGuard siempre funcionan.",
         style = MaterialTheme.typography.bodySmall,
         modifier = Modifier.padding(top = 8.dp),
     )
     SwitchRow("Activar modo mañana", m.enabled, { v -> vm.updateMorning { it.copy(enabled = v) } })
     if (!m.enabled) return
-    NotificationSetting(m.notification) { v -> vm.updateMorning { it.copy(notification = v) } }
 
     SectionTitle("Cuándo empieza")
     ChoiceChips(
@@ -150,57 +135,6 @@ fun MorningSection(s: AppSettings, vm: MainViewModel, onPickApps: (MorningAppLis
     Text("Siempre accesibles; su tiempo no cuenta para el límite.", style = MaterialTheme.typography.bodySmall)
     AppList(m.privileged)
     OutlinedButton(onClick = { onPickApps(MorningAppList.PRIVILEGED) }, modifier = Modifier.fillMaxWidth()) { Text("Elegir apps privilegiadas") }
-}
-
-/**
- * Interruptor de la notificación de progreso. En Android 13+ pide el permiso de notificaciones al
- * activarla; si fue rechazado, ofrece abrir los ajustes de notificaciones de la app.
- */
-@Composable
-private fun NotificationSetting(enabled: Boolean, onChange: (Boolean) -> Unit) {
-    val context = LocalContext.current
-    var granted by remember { mutableStateOf(notificationsGranted(context)) }
-    LifecycleResumeEffect(Unit) {
-        granted = notificationsGranted(context)
-        onPauseOrDispose { }
-    }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        granted = ok
-        if (ok) onChange(true)
-    }
-    SwitchRow(
-        "Notificación con el tiempo restante",
-        enabled && granted,
-        { v ->
-            if (v && !granted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            } else {
-                onChange(v)
-            }
-        },
-        subtitle = "Mientras el modo mañana está activo, muestra una barra con el tiempo de pantalla que te queda.",
-    )
-    if (enabled && !granted) {
-        Text(
-            "Falta el permiso de notificaciones. Si Android no lo vuelve a pedir, activalo desde los ajustes de la app.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-        )
-        OutlinedButton(onClick = { openNotificationSettings(context) }, modifier = Modifier.fillMaxWidth()) {
-            Text("Ajustes de notificaciones")
-        }
-    }
-}
-
-private fun notificationsGranted(context: Context): Boolean =
-    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-        context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-
-private fun openNotificationSettings(context: Context) {
-    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    runCatching { context.startActivity(intent) }
 }
 
 @Composable

@@ -31,9 +31,6 @@ sealed interface MorningDecision {
  * privilegiadas ni esenciales, persistida en el historial (clave [SCREEN_KEY]) para sobrevivir a
  * reinicios, y registra los desbloqueos (clave [UNLOCK_KEY]) para saber cuándo empezó el día.
  * Las duraciones se miden con el reloj monotónico, igual que en [ForegroundTracker].
- *
- * Nunca cuenta (ni bloquea) mientras el teléfono está bloqueado: la pantalla de bloqueo, la
- * pantalla siempre encendida o una app mostrada sobre el bloqueo no son "uso" del teléfono.
  */
 class MorningTracker(
     private val ledger: UsageLedger,
@@ -41,13 +38,6 @@ class MorningTracker(
     private val clock: Clock,
     /** Apps siempre permitidas y que no cuentan: launcher, teléfono, reloj, FocusGuard. */
     private val essentials: () -> Set<String>,
-    /**
-     * Apps que no cuentan para el límite ni se bloquean al agotarlo, pero sí si se marcan como
-     * restringidas: los Ajustes del teléfono.
-     */
-    private val neutral: () -> Set<String> = { emptySet() },
-    /** true si el teléfono está bloqueado (pantalla de bloqueo visible). */
-    private val isLocked: () -> Boolean = { false },
     private val labelOf: (String) -> String = { it },
     private val idFactory: () -> String = { UUID.randomUUID().toString() },
 ) {
@@ -99,10 +89,6 @@ class MorningTracker(
             stopCounting()
             return MorningDecision.Inactive
         }
-        if (isLocked()) {
-            stopCounting()
-            return MorningDecision.Allowed(null)
-        }
         if (pkg in essentials() || pkg in r.privileged) {
             stopCounting()
             return MorningDecision.Allowed(null)
@@ -110,10 +96,6 @@ class MorningTracker(
         if (pkg in r.restricted) {
             stopCounting()
             return MorningDecision.Blocked(BlockReason.MorningRestricted(pkg, labelOf(pkg), window.end))
-        }
-        if (pkg in neutral()) {
-            stopCounting()
-            return MorningDecision.Allowed(null)
         }
         if (r.screenLimitEnabled && usedMs(window, now) >= r.screenLimitMs) {
             stopCounting()

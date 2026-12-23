@@ -24,9 +24,6 @@ class MorningModeTest {
     private val wa = "com.whatsapp"
     private val maps = "com.google.android.apps.maps"
     private val launcher = "com.android.launcher"
-    private val settings = "com.android.settings"
-    private val oemKeyguard = "com.oem.keyguard"
-    private var locked = false
 
     private lateinit var clock: FakeClock
     private lateinit var store: InMemoryLedgerStore
@@ -56,7 +53,7 @@ class MorningModeTest {
     private fun newTracker() {
         ledger = UsageLedger(store)
         runBlocking { ledger.ensureLoaded(clock.wall) }
-        tracker = MorningTracker(ledger, { rule }, clock, { setOf(launcher) }, neutral = { setOf(settings) }, isLocked = { locked })
+        tracker = MorningTracker(ledger, { rule }, clock, { setOf(launcher) })
     }
 
     private fun goTo(text: String) {
@@ -184,56 +181,5 @@ class MorningModeTest {
         rule = rule.copy(enabled = false)
         wakeUpAt("2026-10-21T07:00")
         assertEquals(MorningDecision.Inactive, tracker.onForeground(ig))
-    }
-
-    // --- Pantalla de bloqueo y Ajustes -------------------------------------------------------
-
-    @Test
-    fun lockScreenTimeNeverCountsNorBlocks() {
-        wakeUpAt("2026-10-21T07:00")
-        tracker.onForeground(wa)
-        clock.advanceMinutes(2)
-        tracker.onScreenOff()
-        // Pantalla encendida pero bloqueada; algunos fabricantes muestran su propia app de bloqueo.
-        locked = true
-        clock.advanceMinutes(1)
-        assertEquals(MorningDecision.Allowed(null), tracker.onForeground(oemKeyguard))
-        clock.advanceMinutes(10)
-        tracker.check()
-        locked = false
-        tracker.onUnlock()
-        tracker.onForeground(wa)
-        clock.advanceMinutes(1)
-        assertEquals(3 * MIN, tracker.status()!!.usedMs)
-    }
-
-    @Test
-    fun lockScreenIsNeverBlockedEvenWithTheLimitExhausted() {
-        wakeUpAt("2026-10-21T07:00")
-        tracker.onForeground(wa)
-        clock.advanceMinutes(20)
-        assertTrue(tracker.check() is MorningDecision.Blocked)
-        tracker.onScreenOff()
-        locked = true
-        assertEquals(MorningDecision.Allowed(null), tracker.onForeground(oemKeyguard))
-    }
-
-    @Test
-    fun phoneSettingsDoNotCountAndStayUsableWhenTheLimitIsExhausted() {
-        wakeUpAt("2026-10-21T07:00")
-        tracker.onForeground(settings)
-        clock.advanceMinutes(15)
-        tracker.onForeground(wa)
-        clock.advanceMinutes(20)
-        assertTrue(tracker.check() is MorningDecision.Blocked)
-        assertEquals(20 * MIN, tracker.status()!!.usedMs)
-        assertEquals(MorningDecision.Allowed(null), tracker.onForeground(settings))
-    }
-
-    @Test
-    fun phoneSettingsCanStillBeRestricted() {
-        rule = rule.copy(restricted = rule.restricted + settings)
-        wakeUpAt("2026-10-21T07:00")
-        assertTrue(tracker.onForeground(settings) is MorningDecision.Blocked)
     }
 }

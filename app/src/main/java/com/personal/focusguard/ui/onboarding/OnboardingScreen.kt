@@ -108,7 +108,7 @@ fun OnboardingScreen(vm: MainViewModel, onFinish: () -> Unit) {
                     OutlinedButton(onClick = { Permissions.openBatterySettings(context) }, modifier = Modifier.fillMaxWidth()) {
                         Text("Ajustes de batería")
                     }
-                    Body("FocusGuard no necesita alarmas exactas ni acceso a datos de uso (el permiso de notificaciones es opcional, solo para el modo mañana): los períodos se recalculan solos con cada evento, aunque el teléfono se reinicie o cambie la hora.")
+                    Body("FocusGuard no necesita permisos de notificaciones, alarmas exactas ni acceso a datos de uso: los períodos se recalculan solos con cada evento, aunque el teléfono se reinicie o cambie la hora.")
                 }
             }
         }
